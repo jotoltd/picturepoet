@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Picture Poet - Transform Photos into Poetry</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo" id="logo">
+                <i class="fas fa-camera-retro"></i>
+                <h1>Picture Poet</h1>
+            </div>
+            <p class="tagline">Transform your photos into beautiful poetry</p>
+            <div class="theme-toggle" id="themeToggle">
+                <i class="fas fa-moon" id="themeIcon"></i>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Upload Section -->
+            <section class="upload-section" id="uploadSection">
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-content">
+                        <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                        <h2>Upload Your Photo</h2>
+                        <p>Drag and drop an image here, or click to select</p>
+                        <input type="file" id="fileInput" accept="image/*" hidden>
+                        <button class="upload-btn" id="uploadBtn">Choose Photo</button>
+                    </div>
+                </div>
+                
+                <div class="image-preview" id="imagePreview" style="display: none;">
+                    <img id="previewImg" alt="Uploaded image">
+                    <div class="image-actions">
+                        <button class="btn btn-primary" id="generateBtn">
+                            <i class="fas fa-magic"></i>
+                            Generate Poem
+                        </button>
+                        <button class="btn btn-secondary" id="changePhotoBtn">
+                            <i class="fas fa-exchange-alt"></i>
+                            Change Photo
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Loading Section -->
+            <section class="loading-section" id="loadingSection" style="display: none;">
+                <div class="loading-content">
+                    <div class="loading-spinner-container">
+                        <div class="loading-spinner"></div>
+                        <div class="loading-progress">
+                            <div class="progress-ring">
+                                <svg class="progress-svg" width="120" height="120">
+                                    <circle class="progress-circle-bg" cx="60" cy="60" r="50"></circle>
+                                    <circle class="progress-circle" cx="60" cy="60" r="50" id="progressCircle"></circle>
+                                </svg>
+                                <div class="progress-text" id="progressText">0%</div>
+                            </div>
+                        </div>
+                    </div>
+                    <h3 id="loadingTitle">Analyzing your photo...</h3>
+                    <p id="loadingSubtitle">Examining colors, subjects, and mood</p>
+                    <div class="loading-steps">
+                        <div class="step" id="step1">
+                            <i class="fas fa-eye"></i>
+                            <span>Analyzing image</span>
+                        </div>
+                        <div class="step" id="step2">
+                            <i class="fas fa-brain"></i>
+                            <span>Understanding context</span>
+                        </div>
+                        <div class="step" id="step3">
+                            <i class="fas fa-feather-alt"></i>
+                            <span>Crafting poetry</span>
+                        </div>
+                        <div class="step" id="step4">
+                            <i class="fas fa-magic"></i>
+                            <span>Adding final touches</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Poem Display Section -->
+            <section class="poem-section" id="poemSection" style="display: none;">
+                <div class="poem-container">
+                    <div class="poem-header">
+                        <h2>Your Poem</h2>
+                        <div class="poem-actions">
+                            <button class="btn btn-share" id="shareBtn">
+                                <i class="fas fa-share-alt"></i>
+                                Share
+                            </button>
+                            <button class="btn btn-primary" id="createAnotherBtn">
+                                <i class="fas fa-plus"></i>
+                                Create Another
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="poem-display">
+                        <div class="poem-image">
+                            <img id="poemImg" alt="Your photo">
+                        </div>
+                        <div class="poem-text" id="poemText">
+                            <!-- Poem will be inserted here -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Made with <span class="heart">❤️</span> for poetry lovers</p>
+        </footer>
+    </div>
+
+    <!-- Share Modal -->
+    <div class="modal" id="shareModal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Share Your Poem</h3>
+                <button class="modal-close" id="closeModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="share-options">
+                    <div class="share-section">
+                        <h4>Social Media</h4>
+                        <div class="social-buttons">
+                            <button class="share-btn social-btn twitter" id="shareTwitter">
+                                <i class="fab fa-twitter"></i>
+                                Twitter
+                            </button>
+                            <button class="share-btn social-btn facebook" id="shareFacebook">
+                                <i class="fab fa-facebook-f"></i>
+                                Facebook
+                            </button>
+                            <button class="share-btn social-btn instagram" id="shareInstagram">
+                                <i class="fab fa-instagram"></i>
+                                Instagram
+                            </button>
+                            <button class="share-btn social-btn linkedin" id="shareLinkedIn">
+                                <i class="fab fa-linkedin-in"></i>
+                                LinkedIn
+                            </button>
+                            <button class="share-btn social-btn whatsapp" id="shareWhatsApp">
+                                <i class="fab fa-whatsapp"></i>
+                                WhatsApp
+                            </button>
+                            <button class="share-btn social-btn reddit" id="shareReddit">
+                                <i class="fab fa-reddit-alien"></i>
+                                Reddit
+                            </button>
+                            <button class="share-btn social-btn pinterest" id="sharePinterest">
+                                <i class="fab fa-pinterest-p"></i>
+                                Pinterest
+                            </button>
+                            <button class="share-btn social-btn telegram" id="shareTelegram">
+                                <i class="fab fa-telegram-plane"></i>
+                                Telegram
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="share-section">
+                        <h4>Direct Actions</h4>
+                        <div class="direct-buttons">
+                            <button class="share-btn" id="copyLinkBtn">
+                                <i class="fas fa-link"></i>
+                                Copy Link
+                            </button>
+                            <button class="share-btn" id="downloadBtn">
+                                <i class="fas fa-download"></i>
+                                Download Image
+                            </button>
+                            <button class="share-btn" id="copyTextBtn">
+                                <i class="fas fa-copy"></i>
+                                Copy Text
+                            </button>
+                            <button class="share-btn" id="emailBtn">
+                                <i class="fas fa-envelope"></i>
+                                Email
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast" style="display: none;">
+        <div class="toast-content">
+            <i class="fas fa-check-circle"></i>
+            <span id="toastMessage">Success!</span>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
