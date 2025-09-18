@@ -61,7 +61,7 @@ body {
 /* Header Styles */
 .header {
     text-align: center;
-    padding: 60px 0 40px;
+    padding: 60px 20px 40px;
     background: var(--bg-gradient);
     margin: 0 -20px 40px;
     color: white;
@@ -70,6 +70,7 @@ body {
     display: flex;
     flex-direction: column;
     align-items: center;
+    min-height: 200px;
 }
 
 .theme-toggle {
@@ -208,18 +209,28 @@ body {
     transform: translateX(100%);
 }
 
+/* Upload Area */
 .upload-area {
-    border: 3px dashed #d1d5db;
-    border-radius: var(--border-radius);
+    border: 2px dashed #d1d5db;
+    border-radius: 12px;
     padding: 60px 40px;
     text-align: center;
-    transition: var(--transition);
     cursor: pointer;
-    background: linear-gradient(45deg, #f8fafc 0%, #f1f5f9 100%);
+    transition: all 0.3s ease;
+    background: var(--bg-secondary);
+    backdrop-filter: blur(10px);
+    position: relative;
+    -webkit-tap-highlight-color: rgba(0,0,0,0);
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    -khtml-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
 }
 
 [data-theme="dark"] .upload-area {
-    border: 3px dashed #475569;
+    border: 2px dashed #475569;
     background: linear-gradient(45deg, #1e293b 0%, #334155 100%);
 }
 
@@ -265,16 +276,19 @@ body {
 }
 
 .upload-btn {
-    background: var(--primary-color);
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
     color: white;
     border: none;
-    padding: 15px 30px;
-    border-radius: 50px;
-    font-size: 1.1rem;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 1rem;
     font-weight: 600;
     cursor: pointer;
-    transition: var(--transition);
-    box-shadow: var(--shadow-md);
+    transition: all 0.3s ease;
+    margin-top: 20px;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    user-select: none;
 }
 
 .upload-btn:hover {
@@ -365,6 +379,24 @@ body {
     background: #db2777;
 }
 
+.btn-download {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+}
+
+.btn-download:hover {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+}
+
+.btn-pdf {
+    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+    color: white;
+}
+
+.btn-pdf:hover {
+    background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+}
+
 /* Loading Section */
 .loading-section {
     background: var(--bg-primary);
@@ -375,6 +407,79 @@ body {
     animation: fadeIn 0.5s ease-out;
     position: relative;
     overflow: hidden;
+}
+
+/* Skeleton Loading */
+.skeleton-container {
+    display: none; /* Hidden by default */
+    gap: 30px;
+    margin-bottom: 40px;
+    align-items: flex-start;
+}
+
+.skeleton-image {
+    width: 200px;
+    height: 200px;
+    border-radius: 12px;
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: skeleton-loading 1.5s infinite;
+    flex-shrink: 0;
+}
+
+[data-theme="dark"] .skeleton-image {
+    background: linear-gradient(90deg, #374151 25%, #4b5563 50%, #374151 75%);
+    background-size: 200% 100%;
+}
+
+.skeleton-text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.skeleton-line {
+    height: 16px;
+    border-radius: 8px;
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: skeleton-loading 1.5s infinite;
+}
+
+[data-theme="dark"] .skeleton-line {
+    background: linear-gradient(90deg, #374151 25%, #4b5563 50%, #374151 75%);
+    background-size: 200% 100%;
+}
+
+.skeleton-title {
+    height: 24px;
+    width: 70%;
+}
+
+.skeleton-subtitle {
+    height: 18px;
+    width: 50%;
+}
+
+.skeleton-poem {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.skeleton-line.short {
+    width: 60%;
+}
+
+@keyframes skeleton-loading {
+    0% {
+        background-position: -200% 0;
+    }
+    100% {
+        background-position: 200% 0;
+    }
 }
 
 .loading-section::before {
@@ -561,13 +666,20 @@ body {
     align-items: start;
 }
 
-.poem-image img {
-    width: 100%;
-    border-radius: var(--border-radius);
-    box-shadow: var(--shadow-lg);
-    object-fit: cover;
-    max-height: 500px;
+.poem-image {
+    margin-bottom: 30px;
+    text-align: center;
 }
+
+.poem-image img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 12px;
+    box-shadow: var(--shadow-lg);
+    transition: transform 0.3s ease, filter 0.5s ease;
+}
+
+/* Removed progressive image blur - images load crisp immediately */
 
 .poem-text {
     background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
@@ -760,6 +872,155 @@ body {
     border-color: var(--primary-color);
 }
 
+.pdf-btn {
+    background: #dc2626 !important;
+    color: white !important;
+    border-color: #dc2626 !important;
+}
+
+.pdf-btn:hover {
+    background: #b91c1c !important;
+    border-color: #b91c1c !important;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+.print-btn {
+    background: #059669 !important;
+    color: white !important;
+    border-color: #059669 !important;
+}
+
+.print-btn:hover {
+    background: #047857 !important;
+    border-color: #047857 !important;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+/* Print Order Modal */
+.print-modal {
+    max-width: 800px;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 20px;
+    margin: 20px 0;
+}
+
+.product-option {
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: white;
+}
+
+.product-option:hover {
+    border-color: var(--primary-color);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.product-option.selected {
+    border-color: var(--primary-color);
+    background: #f0f9ff;
+    box-shadow: var(--shadow-md);
+}
+
+.product-image {
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 15px;
+    background: var(--primary-color);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 24px;
+}
+
+.product-option h5 {
+    margin: 10px 0 5px;
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.product-option p {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    margin: 5px 0 10px;
+    line-height: 1.4;
+}
+
+.price {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: var(--primary-color);
+}
+
+.shipping-form {
+    margin-top: 30px;
+    padding-top: 30px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.form-grid input,
+.form-grid select {
+    padding: 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: border-color 0.3s ease;
+}
+
+.form-grid input:focus,
+.form-grid select:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(102, 102, 255, 0.1);
+}
+
+.full-width {
+    grid-column: 1 / -1;
+}
+
+.order-summary {
+    background: #f9fafb;
+    padding: 20px;
+    border-radius: 8px;
+    margin: 20px 0;
+}
+
+.summary-line {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-size: 1rem;
+}
+
+.summary-line.total {
+    border-top: 1px solid #e5e7eb;
+    padding-top: 10px;
+    font-weight: bold;
+    font-size: 1.1rem;
+    color: var(--primary-color);
+}
+
 /* Toast */
 .toast {
     position: fixed;
@@ -882,19 +1143,6 @@ body {
         padding: 0 15px;
     }
     
-    .header {
-        margin: 0 -15px 30px;
-        padding: 40px 20px 30px;
-    }
-    
-    .logo h1 {
-        font-size: 2.2rem;
-    }
-    
-    .tagline {
-        font-size: 1rem;
-    }
-    
     .upload-section {
         padding: 30px 20px;
     }
@@ -942,13 +1190,26 @@ body {
 }
 
 @media (max-width: 480px) {
+    .header {
+        padding: 40px 15px 30px;
+        min-height: 160px;
+    }
+    
     .logo {
         flex-direction: column;
         gap: 10px;
     }
     
     .logo h1 {
-        font-size: 1.8rem;
+        font-size: 2rem;
+    }
+    
+    .logo i {
+        font-size: 2rem;
+    }
+    
+    .tagline {
+        font-size: 1rem;
     }
     
     .upload-content h2 {
@@ -964,4 +1225,61 @@ body {
         padding: 10px 20px;
         font-size: 0.9rem;
     }
+    
+    /* Mobile poem actions - move to bottom */
+    .poem-actions {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: var(--bg-primary);
+        padding: 15px 20px;
+        border-top: 1px solid var(--border-color);
+        box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+        z-index: 100;
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+    }
+    
+    [data-theme="dark"] .poem-actions {
+        background: var(--bg-primary);
+        border-top: 1px solid #374151;
+        box-shadow: 0 -2px 10px rgba(0,0,0,0.3);
+    }
+    
+    .poem-actions .btn {
+        flex: 1;
+        max-width: 150px;
+        font-size: 0.9rem;
+        padding: 12px 16px;
+    }
+    
+    /* Add bottom padding to poem section to account for fixed buttons */
+    .poem-section {
+        padding-bottom: 80px;
+    }
+    
+    /* Mobile skeleton adjustments */
+    .skeleton-container {
+        flex-direction: column;
+        gap: 20px;
+        align-items: center;
+    }
+    
+    .skeleton-image {
+        width: 150px;
+        height: 150px;
+    }
+}
+
+/* Confetti Styles */
+#confettiCanvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1000;
 }

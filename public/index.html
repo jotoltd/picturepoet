@@ -31,7 +31,7 @@
                         <i class="fas fa-cloud-upload-alt upload-icon"></i>
                         <h2>Upload Your Photo</h2>
                         <p>Drag and drop an image here, or click to select</p>
-                        <input type="file" id="fileInput" accept="image/*" hidden>
+                        <input type="file" id="fileInput" accept="image/*" style="display: none;">
                         <button class="upload-btn" id="uploadBtn">Choose Photo</button>
                     </div>
                 </div>
@@ -54,36 +54,26 @@
             <!-- Loading Section -->
             <section class="loading-section" id="loadingSection" style="display: none;">
                 <div class="loading-content">
-                    <div class="loading-spinner-container">
-                        <div class="loading-spinner"></div>
-                        <div class="loading-progress">
-                            <div class="progress-ring">
-                                <svg class="progress-svg" width="120" height="120">
-                                    <circle class="progress-circle-bg" cx="60" cy="60" r="50"></circle>
-                                    <circle class="progress-circle" cx="60" cy="60" r="50" id="progressCircle"></circle>
-                                </svg>
-                                <div class="progress-text" id="progressText">0%</div>
-                            </div>
-                        </div>
+                    <div class="loading-text">
+                        <h3 id="loadingTitle">Analyzing your photo...</h3>
+                        <p id="loadingSubtitle">Examining colors, subjects, and composition</p>
                     </div>
-                    <h3 id="loadingTitle">Analyzing your photo...</h3>
-                    <p id="loadingSubtitle">Examining colors, subjects, and mood</p>
                     <div class="loading-steps">
                         <div class="step" id="step1">
                             <i class="fas fa-eye"></i>
-                            <span>Analyzing image</span>
+                            <span>Analyze</span>
                         </div>
                         <div class="step" id="step2">
                             <i class="fas fa-brain"></i>
-                            <span>Understanding context</span>
+                            <span>Understand</span>
                         </div>
                         <div class="step" id="step3">
                             <i class="fas fa-feather-alt"></i>
-                            <span>Crafting poetry</span>
+                            <span>Create</span>
                         </div>
                         <div class="step" id="step4">
-                            <i class="fas fa-magic"></i>
-                            <span>Adding final touches</span>
+                            <i class="fas fa-sparkles"></i>
+                            <span>Polish</span>
                         </div>
                     </div>
                 </div>
@@ -95,6 +85,14 @@
                     <div class="poem-header">
                         <h2>Your Poem</h2>
                         <div class="poem-actions">
+                            <button class="btn btn-download" id="downloadImageBtn">
+                                <i class="fas fa-download"></i>
+                                Download Image
+                            </button>
+                            <button class="btn btn-pdf" id="downloadPdfBtn">
+                                <i class="fas fa-file-pdf"></i>
+                                Download PDF
+                            </button>
                             <button class="btn btn-share" id="shareBtn">
                                 <i class="fas fa-share-alt"></i>
                                 Share
@@ -105,16 +103,20 @@
                             </button>
                         </div>
                     </div>
-                    
                     <div class="poem-display">
                         <div class="poem-image">
-                            <img id="poemImg" alt="Your photo">
+                            <img id="poemImg" alt="Your uploaded image">
                         </div>
-                        <div class="poem-text" id="poemText">
-                            <!-- Poem will be inserted here -->
+                        <div class="poem-content">
+                            <div class="poem-text" id="poemText">
+                                <!-- Poem will be inserted here -->
+                            </div>
                         </div>
                     </div>
                 </div>
+                
+                <!-- Confetti Canvas -->
+                <canvas id="confettiCanvas" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1000;"></canvas>
             </section>
         </main>
 
@@ -184,6 +186,10 @@
                                 <i class="fas fa-download"></i>
                                 Download Image
                             </button>
+                            <button class="share-btn pdf-btn" id="downloadPdfModalBtn">
+                                <i class="fas fa-file-pdf"></i>
+                                Download PDF
+                            </button>
                             <button class="share-btn" id="copyTextBtn">
                                 <i class="fas fa-copy"></i>
                                 Copy Text
@@ -199,6 +205,7 @@
         </div>
     </div>
 
+
     <!-- Toast Notification -->
     <div class="toast" id="toast" style="display: none;">
         <div class="toast-content">
@@ -207,6 +214,7 @@
         </div>
     </div>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

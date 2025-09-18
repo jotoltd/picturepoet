@@ -3,6 +3,8 @@ const multer = require('multer');
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 const cors = require('cors');
 const path = require('path');
+const fetch = require('node-fetch');
+const FormData = require('form-data');
 require('dotenv').config();
 
 const app = express();
@@ -118,6 +120,139 @@ app.post('/api/generate-poem', async (req, res) => {
     }
 });
 
+// Print order endpoint
+app.post('/api/create-print-order', async (req, res) => {
+    try {
+        const { pdfData, productType, customerInfo } = req.body;
+        
+        if (!pdfData || !productType || !customerInfo) {
+            return res.status(400).json({
+                success: false,
+                error: 'Missing required fields'
+            });
+        }
+
+        const GELATO_API_KEY = process.env.GELATO_API_KEY;
+        const GELATO_BASE_URL = 'https://order.gelatoapis.com/v4';
+        
+        if (!GELATO_API_KEY) {
+            return res.status(500).json({
+                success: false,
+                error: 'Gelato API key not configured'
+            });
+        }
+
+        console.log('Creating REAL Gelato order with customer info:', customerInfo);
+        console.log('Product type:', productType);
+        
+        // Step 1: Upload the PDF file to Gelato
+        const fileBuffer = Buffer.from(pdfData, 'base64');
+        const formData = new FormData();
+        formData.append('file', fileBuffer, {
+            filename: 'poem.pdf',
+            contentType: 'application/pdf'
+        });
+
+        const fileUploadResponse = await fetch(`${GELATO_BASE_URL}/files`, {
+            method: 'POST',
+            headers: {
+                'X-API-KEY': GELATO_API_KEY
+            },
+            body: formData
+        });
+
+        if (!fileUploadResponse.ok) {
+            const errorText = await fileUploadResponse.text();
+            console.error('Gelato file upload failed:', errorText);
+            throw new Error(`File upload failed: ${errorText}`);
+        }
+
+        const fileResult = await fileUploadResponse.json();
+        const fileId = fileResult.id;
+        console.log('File uploaded successfully:', fileId);
+
+        // Step 2: Create the actual print order with Gelato
+        const orderData = {
+            orderType: "order",
+            orderReferenceId: `poem-order-${Date.now()}`,
+            customerReferenceId: `customer-${Date.now()}`,
+            currency: 'GBP',
+            items: [{
+                itemReferenceId: `item-${Date.now()}`,
+                productUid: getProductUid(productType),
+                quantity: 1,
+                files: [{
+                    fileId: fileId,
+                    type: 'default'
+                }]
+            }],
+            shippingAddress: {
+                firstName: customerInfo.firstName,
+                lastName: customerInfo.lastName,
+                addressLine1: customerInfo.address,
+                city: customerInfo.city,
+                stateOrRegion: customerInfo.state || customerInfo.county || '',
+                postalCode: customerInfo.postalCode,
+                country: customerInfo.country,
+                email: customerInfo.email,
+                phoneNumber: customerInfo.phone ? customerInfo.phone.replace(/[^\d+]/g, '') : ''
+            },
+            returnAddress: {
+                companyName: 'Picture Poet',
+                firstName: 'Picture',
+                lastName: 'Poet',
+                addressLine1: '10 Downing Street',
+                city: 'London',
+                stateOrRegion: 'England',
+                postalCode: 'SW1A 2AA',
+                country: 'GB',
+                email: 'support@picturepoet.co.uk'
+            }
+        };
+
+        console.log('Sending order to Gelato:', JSON.stringify(orderData, null, 2));
+
+        const orderResponse = await fetch(`${GELATO_BASE_URL}/orders`, {
+            method: 'POST',
+            headers: {
+                'X-API-KEY': GELATO_API_KEY,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(orderData)
+        });
+
+        if (!orderResponse.ok) {
+            const errorText = await orderResponse.text();
+            console.error('Gelato order creation failed:', {
+                status: orderResponse.status,
+                statusText: orderResponse.statusText,
+                body: errorText
+            });
+            throw new Error(`Gelato API Error ${orderResponse.status}: ${errorText}`);
+        }
+
+        const orderResult = await orderResponse.json();
+        console.log('Gelato order created successfully:', orderResult);
+
+        res.json({
+            success: true,
+            orderId: orderResult.id,
+            orderReference: orderResult.orderReferenceId,
+            status: orderResult.status,
+            estimatedDelivery: orderResult.estimatedDeliveryDate,
+            trackingUrl: orderResult.trackingUrl
+        });
+
+    } catch (error) {
+        console.error('Error creating print order:', error);
+        res.status(500).json({
+            success: false,
+            error: 'Failed to create print order',
+            details: error.message
+        });
+    }
+});
+
 // Health check endpoint
 app.get('/api/health', (req, res) => {
     res.json({
@@ -177,3 +312,17 @@ process.on('SIGINT', () => {
     console.log('🛑 Received SIGINT, shutting down gracefully');
     process.exit(0);
 });
+
+// Helper function to get Gelato product UIDs
+function getProductUid(productType) {
+    const productMap = {
+        'poster-a4': 'posters_pf_a4_pt_210gsm-coated-silk_cl_4-0_ver',
+        'poster-a3': 'posters_pf_a3_pt_210gsm-coated-silk_cl_4-0_ver', 
+        'canvas-a4': 'canvas_pf_a4_pt_canvas-premium_cl_4-0_ver',
+        'canvas-a3': 'canvas_pf_a3_pt_canvas-premium_cl_4-0_ver',
+        'framed-a4': 'framed-posters_pf_a4_pt_210gsm-coated-silk_cl_4-0_ver',
+        'framed-a3': 'framed-posters_pf_a3_pt_210gsm-coated-silk_cl_4-0_ver'
+    };
+    
+    return productMap[productType] || productMap['poster-a4'];
+}
